@@ -100,6 +100,8 @@ export interface MigrationFunnelBarProps {
   migratedCount: number
   /** Stage 3: 已通过用例数 */
   passedCount: number
+  /** 已删除用例数：不计入通过率分母 */
+  excludedCount?: number
   /** 3 个阶段的名称 */
   stageLabels?: [string, string, string]
   /** 3 个互斥切片的图例标签：[已通过, 已迁移待通过, 尚未或不可迁移] */
@@ -117,6 +119,7 @@ export function MigrationFunnelBar({
   totalUpstream,
   migratedCount,
   passedCount,
+  excludedCount = 0,
   stageLabels = ['上游全量', 'CI 已迁移', 'CI 通过'],
   sliceLabels = ['CI 已通过', '已迁移未通过', '尚未或不可迁移'],
   embedded = false,
@@ -133,7 +136,8 @@ export function MigrationFunnelBar({
   const unmigrated = hasUpstream ? Math.max(0, denominator - safeMigrated) : 0
 
   const migrationRate = hasUpstream ? ((safeMigrated / totalUpstream) * 100).toFixed(1) : null
-  const passRate = safeMigrated > 0 ? ((safePassed / safeMigrated) * 100).toFixed(1) : null
+  const passDenominator = Math.max(0, safeMigrated - Math.max(0, excludedCount))
+  const passRate = passDenominator > 0 ? ((safePassed / passDenominator) * 100).toFixed(1) : null
   const endToEndRate = hasUpstream ? ((safePassed / totalUpstream) * 100).toFixed(1) : null
 
   const slices = useMemo(() => {
